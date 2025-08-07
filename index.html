@@ -212,9 +212,11 @@
   let applications = [];
 
   function parseCSV(text) {
-    const lines = text.trim().split('\\n');
+    const lines = text.trim().split('\n');
     const headers = lines.shift().split(',').map(h => h.trim());
     return lines.map(line => {
+      // We use a simple split by comma, this might break if fields contain commas inside quotes.
+      // For more robust parsing, use a CSV parser library.
       const data = line.split(',').map(d => d.trim());
       const obj = {};
       headers.forEach((h, i) => obj[h] = data[i] || '');
@@ -232,11 +234,11 @@
       return;
     }
     const first = apps[0];
-    clientInfoDiv.innerHTML = \`
-      <div><strong>Client Name:</strong> \${first['Name'] || '-'}</div>
-      <div><strong>Client Surname:</strong> \${first['Surname'] || '-'}</div>
-      <div><strong>Application Type:</strong> \${first['Application type'] || '-'}</div>
-    \`;
+    clientInfoDiv.innerHTML = `
+      <div><strong>Client Name:</strong> ${first['Name'] || '-'}</div>
+      <div><strong>Client Surname:</strong> ${first['Surname'] || '-'}</div>
+      <div><strong>Application Type:</strong> ${first['Application type'] || '-'}</div>
+    `;
   }
 
   function renderApps(list) {
@@ -248,17 +250,17 @@
     list.forEach((app, i) => {
       const card = document.createElement('div');
       card.className = 'card';
-      card.style.animationDelay = \`\${i * 0.1}s\`;
+      card.style.animationDelay = `${i * 0.1}s`;
 
-      const statusClass = app['Status'] ? app['Status'].replace(/\\s+/g, '-') : 'Pending';
+      const statusClass = app['Status'] ? app['Status'].replace(/\s+/g, '-') : 'Pending';
 
-      card.innerHTML = \`
-        <h3 class="task-title">\${app['Task']}</h3>
-        <div class="info-row"><span>Status:</span> <span class="status \${statusClass}">\${app['Status']}</span></div>
-        <div class="info-row"><span>Assignee:</span> <span>\${app['Assignee'] || '-'}</span></div>
-        <div class="info-row"><span>Due date:</span> <span>\${app['Due date'] || '-'}</span></div>
-        <div class="info-row"><span>Updated at:</span> <span>\${app['Updated at'] || '-'}</span></div>
-      \`;
+      card.innerHTML = `
+        <h3 class="task-title">${app['Task']}</h3>
+        <div class="info-row"><span>Status:</span> <span class="status ${statusClass}">${app['Status']}</span></div>
+        <div class="info-row"><span>Assignee:</span> <span>${app['Assignee'] || '-'}</span></div>
+        <div class="info-row"><span>Due date:</span> <span>${app['Due date'] || '-'}</span></div>
+        <div class="info-row"><span>Updated at:</span> <span>${app['Updated at'] || '-'}</span></div>
+      `;
       appList.appendChild(card);
     });
   }
@@ -283,7 +285,7 @@
 
   searchInput.addEventListener('input', () => {
     const term = searchInput.value.toLowerCase();
-    const filtered = applications.filter(app => app['Task'].toLowerCase().includes(term));
+    const filtered = applications.filter(app => app['Task'] && app['Task'].toLowerCase().includes(term));
     renderApps(filtered);
   });
 
